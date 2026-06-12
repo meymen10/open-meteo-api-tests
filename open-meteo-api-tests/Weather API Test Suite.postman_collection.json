@@ -1,0 +1,481 @@
+{
+  "info": {
+    "_postman_id": "e298e42e-5780-45a7-a1f5-4a9c46ab56c2",
+    "name": "Weather API Test Suite",
+    "description": "### Welcome to Postman! This is your first collection. \n\nCollections are your starting point for building and testing APIs. You can use this one to:\n\n• Group related requests\n• Test your API in real-world scenarios\n• Document and share your requests\n\nUpdate the name and overview whenever you’re ready to make it yours.\n\n[Learn more about Postman Collections.](https://learning.postman.com/docs/collections/collections-overview/)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "55577882",
+    "_collection_link": "https://go.postman.co/collection/55577882-e298e42e-5780-45a7-a1f5-4a9c46ab56c2?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Positive Tests",
+      "item": [
+        {
+          "name": "Get Current Weather - Istanbul",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code 200 dönmeli\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response JSON formatında olmalı\", function () {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "",
+                  "pm.test(\"Response süresi 2000 ms altında olmalı\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+                  "});",
+                  "",
+                  "pm.test(\"Response içinde temel alanlar olmalı\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "",
+                  "    pm.expect(jsonData).to.have.property(\"latitude\");",
+                  "    pm.expect(jsonData).to.have.property(\"longitude\");",
+                  "    pm.expect(jsonData).to.have.property(\"timezone\");",
+                  "    pm.expect(jsonData).to.have.property(\"current\");",
+                  "    pm.expect(jsonData).to.have.property(\"hourly\");",
+                  "    pm.expect(jsonData).to.have.property(\"hourly_units\");",
+                  "});",
+                  "",
+                  "pm.test(\"Hourly temperature_2m verisi boş olmamalı\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "",
+                  "    pm.expect(jsonData.hourly).to.have.property(\"temperature_2m\");",
+                  "    pm.expect(jsonData.hourly.temperature_2m).to.be.an(\"array\");",
+                  "    pm.expect(jsonData.hourly.temperature_2m).to.have.length.above(0);",
+                  "});",
+                  "",
+                  "pm.test(\"Hourly time ve temperature array uzunlukları eşit olmalı\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.hourly.time.length).to.eql(jsonData.hourly.temperature_2m.length);",
+                  "});",
+                  "",
+                  "pm.test(\"Sıcaklık değeri number olmalı\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    jsonData.hourly.temperature_2m.forEach(function(temp) {",
+                  "        pm.expect(temp).to.be.a(\"number\");",
+                  "    });",
+                  "});",
+                  "",
+                  "// Visualizer",
+                  "const res = pm.response.json();",
+                  "const hourly = res.hourly;",
+                  "const units = res.hourly_units;",
+                  "",
+                  "const rows = hourly.time.map((t, i) => ({",
+                  "    time: t,",
+                  "    temp: hourly.temperature_2m[i],",
+                  "    humidity: hourly.relative_humidity_2m[i],",
+                  "    wind: hourly.wind_speed_10m[i]",
+                  "}));",
+                  "",
+                  "const template = `",
+                  "<style>",
+                  "  body { font-family: Arial, sans-serif; padding: 16px; }",
+                  "  h2 { color: #333; }",
+                  "  table { border-collapse: collapse; width: 100%; }",
+                  "  th { background-color: #FF6C37; color: white; padding: 8px 12px; text-align: left; }",
+                  "  td { padding: 8px 12px; border-bottom: 1px solid #ddd; }",
+                  "  tr:hover { background-color: #f5f5f5; }",
+                  "</style>",
+                  "<h2>Hourly Weather - Istanbul</h2>",
+                  "<table>",
+                  "  <thead>",
+                  "    <tr>",
+                  "      <th>Time</th>",
+                  "      <th>Temperature ({{units_temperature_2m}})</th>",
+                  "      <th>Relative Humidity ({{units_relative_humidity_2m}})</th>",
+                  "      <th>Wind Speed ({{units_wind_speed_10m}})</th>",
+                  "    </tr>",
+                  "  </thead>",
+                  "  <tbody>",
+                  "    {{#each rows}}",
+                  "    <tr>",
+                  "      <td>{{time}}</td>",
+                  "      <td>{{temp}}</td>",
+                  "      <td>{{humidity}}</td>",
+                  "      <td>{{wind}}</td>",
+                  "    </tr>",
+                  "    {{/each}}",
+                  "  </tbody>",
+                  "</table>",
+                  "`;",
+                  "",
+                  "pm.visualizer.set(template, {",
+                  "    rows,",
+                  "    units_temperature_2m: units.temperature_2m,",
+                  "    units_relative_humidity_2m: units.relative_humidity_2m,",
+                  "    units_wind_speed_10m: units.wind_speed_10m",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/v1/forecast?latitude={{latitude}}&longitude={{longitude}}&current=temperature_2m,wind_speed_10m&hourly=temperature_2m,relative_humidity_2m,wind_speed_10m&timezone={{timezone}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "forecast"
+              ],
+              "query": [
+                {
+                  "key": "latitude",
+                  "value": "{{latitude}}",
+                  "type": "text"
+                },
+                {
+                  "key": "longitude",
+                  "value": "{{longitude}}",
+                  "type": "text"
+                },
+                {
+                  "key": "current",
+                  "value": "temperature_2m,wind_speed_10m",
+                  "type": "text"
+                },
+                {
+                  "key": "hourly",
+                  "value": "temperature_2m,relative_humidity_2m,wind_speed_10m",
+                  "type": "text"
+                },
+                {
+                  "key": "timezone",
+                  "value": "{{timezone}}",
+                  "type": "text"
+                }
+              ]
+            },
+            "description": "This is a GET request and it is used to \"get\" data from an endpoint. There is no request body for a GET request, but you can use query parameters to help specify the resource you want data on (e.g., in this request, we have `id=1`).\n\nA successful GET response will have a `200 OK` status, and should include some kind of response body - for example, HTML web content or JSON data."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Daily Forecast - Istanbul",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code 200 dönmeli\", function () {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Daily alanı dönmeli\", function () {\r",
+                  "    const jsonData = pm.response.json();\r",
+                  "\r",
+                  "    pm.expect(jsonData).to.have.property(\"daily\");\r",
+                  "    pm.expect(jsonData.daily).to.have.property(\"time\");\r",
+                  "    pm.expect(jsonData.daily).to.have.property(\"temperature_2m_max\");\r",
+                  "    pm.expect(jsonData.daily).to.have.property(\"temperature_2m_min\");\r",
+                  "    pm.expect(jsonData.daily).to.have.property(\"precipitation_sum\");\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Daily forecast gün sayısı forecast_days ile uyumlu olmalı\", function () {\r",
+                  "    const jsonData = pm.response.json();\r",
+                  "    const expectedDays = Number(pm.environment.get(\"forecast_days\"));\r",
+                  "\r",
+                  "    pm.expect(jsonData.daily.time.length).to.eql(expectedDays);\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/v1/forecast?latitude={{latitude}}&longitude={{longitude}}&daily=temperature_2m_max,temperature_2m_min,precipitation_sum&timezone={{timezone}}&forecast_days={{forecast_days}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "forecast"
+              ],
+              "query": [
+                {
+                  "key": "latitude",
+                  "value": "{{latitude}}"
+                },
+                {
+                  "key": "longitude",
+                  "value": "{{longitude}}"
+                },
+                {
+                  "key": "daily",
+                  "value": "temperature_2m_max,temperature_2m_min,precipitation_sum"
+                },
+                {
+                  "key": "timezone",
+                  "value": "{{timezone}}"
+                },
+                {
+                  "key": "forecast_days",
+                  "value": "{{forecast_days}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Hourly Forecast - Istanbul",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response has hourly object\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property(\"hourly\");",
+                  "});",
+                  "",
+                  "pm.test(\"hourly.time is a non-empty array\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.hourly.time).to.be.an(\"array\");",
+                  "    pm.expect(jsonData.hourly.time).to.have.length.above(0);",
+                  "});",
+                  "",
+                  "pm.test(\"hourly.temperature_2m exists and is a non-empty array\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.hourly).to.have.property(\"temperature_2m\");",
+                  "    pm.expect(jsonData.hourly.temperature_2m).to.be.an(\"array\");",
+                  "    pm.expect(jsonData.hourly.temperature_2m).to.have.length.above(0);",
+                  "});",
+                  "",
+                  "pm.test(\"hourly.relative_humidity_2m exists and is a non-empty array\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.hourly).to.have.property(\"relative_humidity_2m\");",
+                  "    pm.expect(jsonData.hourly.relative_humidity_2m).to.be.an(\"array\");",
+                  "    pm.expect(jsonData.hourly.relative_humidity_2m).to.have.length.above(0);",
+                  "});",
+                  "",
+                  "pm.test(\"hourly.wind_speed_10m exists and is a non-empty array\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.hourly).to.have.property(\"wind_speed_10m\");",
+                  "    pm.expect(jsonData.hourly.wind_speed_10m).to.be.an(\"array\");",
+                  "    pm.expect(jsonData.hourly.wind_speed_10m).to.have.length.above(0);",
+                  "});",
+                  "",
+                  "pm.test(\"All hourly arrays have equal length\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    const len = jsonData.hourly.time.length;",
+                  "    pm.expect(jsonData.hourly.temperature_2m.length).to.eql(len);",
+                  "    pm.expect(jsonData.hourly.relative_humidity_2m.length).to.eql(len);",
+                  "    pm.expect(jsonData.hourly.wind_speed_10m.length).to.eql(len);",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/v1/forecast?latitude={{latitude}}&longitude={{longitude}}&hourly=temperature_2m%2Crelative_humidity_2m%2Cwind_speed_10m&timezone={{timezone}}&forecast_days={{forecast_days}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "forecast"
+              ],
+              "query": [
+                {
+                  "key": "latitude",
+                  "value": "{{latitude}}"
+                },
+                {
+                  "key": "longitude",
+                  "value": "{{longitude}}"
+                },
+                {
+                  "key": "hourly",
+                  "value": "temperature_2m%2Crelative_humidity_2m%2Cwind_speed_10m"
+                },
+                {
+                  "key": "timezone",
+                  "value": "{{timezone}}"
+                },
+                {
+                  "key": "forecast_days",
+                  "value": "{{forecast_days}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Forecast With Custom Units",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code 200 dönmeli\", function () {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Response body boş olmamalı\", function () {\r",
+                  "    pm.expect(pm.response.text()).to.not.be.empty;\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Hourly units alanı dönmeli\", function () {\r",
+                  "    const jsonData = pm.response.json();\r",
+                  "\r",
+                  "    pm.expect(jsonData).to.have.property(\"hourly_units\");\r",
+                  "    pm.expect(jsonData.hourly_units).to.have.property(\"temperature_2m\");\r",
+                  "    pm.expect(jsonData.hourly_units).to.have.property(\"wind_speed_10m\");\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Temperature unit Fahrenheit olmalı\", function () {\r",
+                  "    const jsonData = pm.response.json();\r",
+                  "\r",
+                  "    pm.expect(jsonData.hourly_units.temperature_2m).to.include(\"°F\");\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/v1/forecast?latitude={{latitude}}&longitude={{longitude}}&hourly=temperature_2m,wind_speed_10m&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone ={{timezone}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "forecast"
+              ],
+              "query": [
+                {
+                  "key": "latitude",
+                  "value": "{{latitude}}",
+                  "type": "text"
+                },
+                {
+                  "key": "longitude",
+                  "value": "{{longitude}}",
+                  "type": "text"
+                },
+                {
+                  "key": "hourly",
+                  "value": "temperature_2m,wind_speed_10m",
+                  "type": "text"
+                },
+                {
+                  "key": "temperature_unit",
+                  "value": "fahrenheit",
+                  "type": "text"
+                },
+                {
+                  "key": "wind_speed_unit",
+                  "value": "mph",
+                  "type": "text"
+                },
+                {
+                  "key": "timezone ",
+                  "value": "{{timezone}}",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Negative Tests",
+      "item": [
+        {
+          "name": "Invalid Hourly Variable",
+          "request": {
+            "method": "GET",
+            "header": []
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Boundary Tests",
+      "item": []
+    },
+    {
+      "name": "Data Driven Tests",
+      "item": []
+    },
+    {
+      "name": "Post data",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Successful POST request\", function () {",
+              "    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+              "});",
+              ""
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n\t\"name\": \"Add your name in the body\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "postman-echo.com/post",
+          "host": [
+            "postman-echo",
+            "com"
+          ],
+          "path": [
+            "post"
+          ]
+        },
+        "description": "This is a POST request, submitting data to an API via the request body. This request submits JSON data, and the data is reflected in the response.\n\nA successful POST request typically returns a `200 OK` or `201 Created` response code."
+      },
+      "response": []
+    }
+  ]
+}
